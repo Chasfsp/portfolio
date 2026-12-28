@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carlos Henrique Amorim | Automação de planilhas, relatórios e painéis</title>
+<meta name="description" content="Automação com Excel/VBA, Python e painéis para empresas. Experiência em operações de mercado financeiro. Veja demonstrações que funcionam no navegador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,600&display=swap" rel="stylesheet">
+<style>
+:root{ --papel:#F7F8F4; --folha:#FFFFFF; --tinta:#17231F; --tinta-2:#4A5A54; --grade:#D9E2DC; --grade-forte:#B9C7C0; --cab:#EEF2EF;
+  --verde:#087F5B; --verde-esc:#066247; --verde-claro:#E2F1EB; --marca:#F4D35E; --marca-claro:#FCF3C9; --erro:#B42318; --erro-claro:#FBE5E1;
+  --f:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --fm:"IBM Plex Mono",ui-monospace,Consolas,monospace; color-scheme:light; }
+*,*::before,*::after{ box-sizing:border-box; }
+html{ background:var(--papel); }
+body{ margin:0; font-family:var(--f); font-size:16px; line-height:1.55; color:var(--tinta); background:var(--papel); font-variant-numeric:tabular-nums; -webkit-text-size-adjust:100%; }
+a{ color:var(--verde); text-underline-offset:3px; }
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{ outline:2px solid var(--verde); outline-offset:2px; }
+.wrap{ max-width:1080px; margin:0 auto; padding:0 20px; }
+header.topo{ background:var(--folha); border-bottom:1px solid var(--grade); }
+header.topo .wrap{ display:flex; align-items:center; justify-content:space-between; gap:8px 20px; min-height:60px; flex-wrap:wrap; padding-top:8px; padding-bottom:8px; }
+.nome-marca{ font-weight:700; color:var(--tinta); text-decoration:none; }
+nav.topo{ display:flex; gap:18px; flex-wrap:wrap; }
+nav.topo a{ font-size:15px; color:var(--tinta-2); text-decoration:none; }
+nav.topo a:hover,nav.topo a[aria-current="page"]{ color:var(--verde); text-decoration:underline; }
+h1,h2,h3{ line-height:1.2; margin:0; }
+h1{ font-size:clamp(28px,4vw,38px); font-weight:600; letter-spacing:-.01em; }
+h2{ font-size:22px; font-weight:600; }
+h3{ font-size:17px; font-weight:600; }
+p{ margin:0 0 12px; }
+.lead{ font-size:18px; color:var(--tinta-2); max-width:64ch; }
+.muted{ color:var(--tinta-2); }
+.pequeno{ font-size:14px; }
+.btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 18px; border-radius:4px; border:1px solid var(--verde); background:var(--verde); color:#fff; font:600 15px var(--f); text-decoration:none; cursor:pointer; }
+.btn:hover{ background:var(--verde-esc); border-color:var(--verde-esc); }
+.btn.sec{ background:var(--folha); color:var(--verde); }
+.btn.sec:hover{ background:var(--verde-claro); }
+.btn:disabled{ opacity:.5; cursor:not-allowed; }
+.acoes{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+.folha{ background:var(--folha); border:1px solid var(--grade); border-radius:2px; padding:22px; margin:0 0 18px; }
+table.dados{ width:100%; border-collapse:collapse; font-size:14px; background:var(--folha); }
+table.dados th,table.dados td{ border:1px solid var(--grade); padding:7px 10px; text-align:left; vertical-align:top; }
+table.dados th{ background:var(--cab); font-weight:600; color:var(--tinta-2); position:sticky; top:0; }
+table.dados .num{ text-align:right; }
+.rolagem{ overflow:auto; max-width:100%; max-height:560px; border:1px solid var(--grade); }
+.rolagem table.dados{ border:0; }
+.rolagem table.dados tr > :first-child{ border-left:0; }
+.rolagem table.dados tr > :last-child{ border-right:0; }
+.voltar{ display:inline-block; margin:26px 0 14px; font-size:15px; }
+.intro{ padding-bottom:22px; }
+.aviso{ background:var(--marca-claro); border-left:3px solid var(--marca); padding:10px 14px; font-size:15px; margin:12px 0; }
+.erro{ background:var(--erro-claro); border-left:3px solid var(--erro); padding:10px 14px; font-size:15px; margin:12px 0; }
+footer.base{ padding:28px 0 44px; color:var(--tinta-2); font-size:14px; }
+label{ font-size:15px; }
+select,input[type="number"],input[type="text"]{ font:inherit; font-size:15px; min-height:40px; padding:6px 10px; border:1px solid var(--grade-forte); border-radius:4px; background:var(--folha); color:var(--tinta); }
+@media (prefers-reduced-motion:reduce){ *{ transition:none !important; animation:none !important; } }
+
+.fbar{ display:grid; grid-template-columns:auto auto minmax(0,1fr); background:var(--folha); border:1px solid var(--grade-forte); margin:44px 0 22px; }
+.fbar .ref,.fbar .fx{ display:flex; align-items:center; padding:0 16px; border-right:1px solid var(--grade); color:var(--tinta-2); }
+.fbar .ref{ font:500 15px var(--fm); }
+.fbar .fx{ font:italic 600 17px var(--f); }
+.formula{ font:500 clamp(21px,4vw,42px)/1.3 var(--fm); padding:18px 20px; letter-spacing:-.015em; overflow-wrap:anywhere; }
+.formula .fn{ color:var(--tinta); }
+.formula .txt{ color:var(--verde); }
+.cursor{ display:inline-block; width:.08em; height:1em; background:var(--tinta); vertical-align:-.12em; margin-left:.06em; animation:pisca 1.1s steps(1) infinite; }
+@keyframes pisca{ 50%{ opacity:0; } }
+.hero .lead{ margin-bottom:20px; }
+section.bloco{ padding:40px 0 34px; border-top:1px solid var(--grade); }
+section.bloco > .wrap > p.muted{ max-width:64ch; }
+table.livro{ width:100%; border-collapse:collapse; background:var(--folha); border:1px solid var(--grade-forte); margin-top:16px; }
+table.livro th,table.livro td{ border:1px solid var(--grade); padding:14px 16px; text-align:left; vertical-align:top; }
+table.livro th{ background:var(--cab); font-size:14px; font-weight:600; color:var(--tinta-2); }
+table.livro td:first-child{ font-weight:600; width:24%; }
+table.livro td:first-child small{ display:block; font-weight:400; color:var(--tinta-2); margin-top:2px; }
+table.livro td.tec{ font-size:14px; color:var(--tinta-2); width:18%; }
+table.livro td.abrir{ width:1%; white-space:nowrap; }
+table.livro tr.real td{ background:#FBFDFC; }
+.servicos{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0; margin:16px 0 0; border-top:1px solid var(--grade); }
+.servicos div{ padding:16px 18px 14px 0; border-bottom:1px solid var(--grade); }
+.servicos dt{ font-weight:600; margin-bottom:4px; }
+.servicos dd{ margin:0; color:var(--tinta-2); max-width:46ch; }
+ol.passos{ list-style:none; counter-reset:p; margin:16px 0 0; padding:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; }
+ol.passos li{ counter-increment:p; border-top:2px solid var(--tinta); padding-top:12px; }
+ol.passos li::before{ content:counter(p); display:block; font:500 14px var(--fm); color:var(--tinta-2); margin-bottom:6px; }
+ol.passos strong{ display:block; margin-bottom:4px; }
+ol.passos span{ color:var(--tinta-2); font-size:15px; }
+@media (max-width:760px){
+  .fbar{ grid-template-columns:auto minmax(0,1fr); } .fbar .ref{ display:none; }
+  table.livro thead{ display:none; } table.livro,table.livro tbody,table.livro tr,table.livro td{ display:block; width:auto !important; }
+  table.livro tr{ border-bottom:1px solid var(--grade-forte); } table.livro td{ border:0; padding:6px 16px; } table.livro td:first-child{ padding-top:14px; } table.livro td.abrir{ padding-bottom:16px; }
+  .servicos{ grid-template-columns:1fr; } ol.passos{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:440px){ ol.passos{ grid-template-columns:1fr; } }
+.sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }</style>
+</head>
+<body>
+<header class="topo"><div class="wrap"><a class="nome-marca" href="./">Carlos Henrique Amorim</a><nav class="topo" aria-label="Páginas"><a href="./" aria-current="page">Portfólio</a><a href="conciliador.html">Conciliador</a><a href="pdf-planilha.html">PDF para planilha</a><a href="painel.html">Painel</a></nav></div></header>
+
+<main>
+<section class="hero"><div class="wrap">
+  <div class="fbar"><span class="ref" aria-hidden="true">A1</span><span class="fx" aria-hidden="true">fx</span>
+    <h1 class="formula"><span class="fn">=AUTOMATIZAR(</span><span class="txt">"aquela planilha que toma suas horas"</span><span class="fn">)</span><span class="cursor" aria-hidden="true"></span></h1></div>
+  <p class="lead">Planilhas, relatórios e painéis que fazem o trabalho repetitivo sozinhos. Trabalho com operações de mercado financeiro e transformo tarefas manuais, como conferências, rateios e relatórios diários, em ferramentas de um clique.</p>
+  <div class="acoes"><a class="btn" href="#demonstracoes">Ver as demonstrações</a><a class="btn sec" href="https://www.workana.com/freelancer/86908a4ef3aeeb5f19bd3880674a3ee2" target="_blank" rel="noopener">Pedir um orçamento no Workana</a></div>
+</div></section>
+
+<section class="bloco" id="demonstracoes"><div class="wrap">
+  <h2>Demonstrações</h2>
+  <p class="muted">As três primeiras funcionam aqui mesmo, no navegador, com dados fictícios. Nenhum arquivo sai do seu computador.</p>
+  <table class="livro">
+    <thead><tr><th scope="col">Projeto</th><th scope="col">O que resolve</th><th scope="col">Feito com</th><th scope="col"><span class="sr">Abrir</span></th></tr></thead>
+    <tbody>
+      <tr><td>Conciliador de arquivos</td><td>Compara dois arquivos, como sistema e cliente ou banco e controle interno, e aponta o que confere, o que diverge e o que falta em cada lado.</td><td class="tec">Excel ou CSV, JavaScript</td><td class="abrir"><a class="btn sec" href="conciliador.html">Abrir</a></td></tr>
+      <tr><td>PDF para planilha</td><td>Lê relatórios e extratos em PDF e devolve a tabela pronta para o Excel, sem redigitar nada.</td><td class="tec">PDF, JavaScript</td><td class="abrir"><a class="btn sec" href="pdf-planilha.html">Abrir</a></td></tr>
+      <tr><td>Painel de resultados</td><td>Indicadores, gráficos e ranking com filtros por período, região e produto, a partir de uma base de vendas.</td><td class="tec">JavaScript, SVG</td><td class="abrir"><a class="btn sec" href="painel.html">Abrir</a></td></tr>
+      <tr class="real"><td>Meu Treino<small>aplicativo em uso</small></td><td>App de treino que se instala no celular: login por e-mail, Google ou digital, banco de dados na nuvem, funciona sem internet e acompanha a evolução de cada exercício.</td><td class="tec">JavaScript, Supabase, PWA</td><td class="abrir"><a class="btn sec" href="https://chasfsp.github.io/meu-treino/" target="_blank" rel="noopener">Abrir</a></td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="bloco" id="servicos"><div class="wrap">
+  <h2>O que eu faço</h2>
+  <dl class="servicos">
+    <div><dt>Automação em Excel e VBA</dt><dd>Macros que importam, tratam, conferem e formatam os dados com um botão.</dd></div>
+    <div><dt>Conciliações e conferências</dt><dd>Comparação entre sistemas, arquivos de clientes e extratos, com relatório das divergências.</dd></div>
+    <div><dt>Relatórios automáticos</dt><dd>Geração de PDF e envio por e-mail pelo Outlook, no horário e com o layout que você precisa.</dd></div>
+    <div><dt>Painéis e dashboards</dt><dd>Indicadores com filtros, em Excel ou em página web, para acompanhar resultados sem montar tabela na mão.</dd></div>
+    <div><dt>Dados com Python</dt><dd>Coleta de arquivos públicos, leitura de PDFs e consolidação de várias planilhas num só lugar.</dd></div>
+    <div><dt>Aplicativos web simples</dt><dd>Cadastro, login e banco de dados, com uso no celular, para controles internos e pequenos negócios.</dd></div>
+  </dl>
+</div></section>
+
+<section class="bloco" id="como-trabalho"><div class="wrap">
+  <h2>Como trabalho</h2>
+  <ol class="passos">
+    <li><strong>Entendo o processo</strong><span>Você me mostra como faz hoje, com um exemplo do arquivo.</span></li>
+    <li><strong>Combino o resultado</strong><span>O que entra, o que sai e quanto tempo a automação vai economizar.</span></li>
+    <li><strong>Construo e testo</strong><span>Com os seus dados ou com dados de exemplo, se forem sigilosos.</span></li>
+    <li><strong>Entrego com instruções</strong><span>Arquivo pronto, passo a passo de uso e um período para ajustes.</span></li>
+  </ol>
+</div></section>
+</main>
+<footer class="base"><div class="wrap">Os dados das demonstrações são fictícios. Para orçamentos, <a href="https://www.workana.com/freelancer/86908a4ef3aeeb5f19bd3880674a3ee2" target="_blank" rel="noopener">fale comigo pelo Workana</a>.</div></footer>
+
+</body>
+</html>
