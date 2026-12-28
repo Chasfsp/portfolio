@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conciliador de arquivos | Carlos Henrique Amorim</title>
+<meta name="description" content="Compare dois arquivos Excel ou CSV e veja o que confere, o que diverge e o que falta em cada lado.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,600&display=swap" rel="stylesheet">
+<style>
+:root{ --papel:#F7F8F4; --folha:#FFFFFF; --tinta:#17231F; --tinta-2:#4A5A54; --grade:#D9E2DC; --grade-forte:#B9C7C0; --cab:#EEF2EF;
+  --verde:#087F5B; --verde-esc:#066247; --verde-claro:#E2F1EB; --marca:#F4D35E; --marca-claro:#FCF3C9; --erro:#B42318; --erro-claro:#FBE5E1;
+  --f:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --fm:"IBM Plex Mono",ui-monospace,Consolas,monospace; color-scheme:light; }
+*,*::before,*::after{ box-sizing:border-box; }
+html{ background:var(--papel); }
+body{ margin:0; font-family:var(--f); font-size:16px; line-height:1.55; color:var(--tinta); background:var(--papel); font-variant-numeric:tabular-nums; -webkit-text-size-adjust:100%; }
+a{ color:var(--verde); text-underline-offset:3px; }
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{ outline:2px solid var(--verde); outline-offset:2px; }
+.wrap{ max-width:1080px; margin:0 auto; padding:0 20px; }
+header.topo{ background:var(--folha); border-bottom:1px solid var(--grade); }
+header.topo .wrap{ display:flex; align-items:center; justify-content:space-between; gap:8px 20px; min-height:60px; flex-wrap:wrap; padding-top:8px; padding-bottom:8px; }
+.nome-marca{ font-weight:700; color:var(--tinta); text-decoration:none; }
+nav.topo{ display:flex; gap:18px; flex-wrap:wrap; }
+nav.topo a{ font-size:15px; color:var(--tinta-2); text-decoration:none; }
+nav.topo a:hover,nav.topo a[aria-current="page"]{ color:var(--verde); text-decoration:underline; }
+h1,h2,h3{ line-height:1.2; margin:0; }
+h1{ font-size:clamp(28px,4vw,38px); font-weight:600; letter-spacing:-.01em; }
+h2{ font-size:22px; font-weight:600; }
+h3{ font-size:17px; font-weight:600; }
+p{ margin:0 0 12px; }
+.lead{ font-size:18px; color:var(--tinta-2); max-width:64ch; }
+.muted{ color:var(--tinta-2); }
+.pequeno{ font-size:14px; }
+.btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 18px; border-radius:4px; border:1px solid var(--verde); background:var(--verde); color:#fff; font:600 15px var(--f); text-decoration:none; cursor:pointer; }
+.btn:hover{ background:var(--verde-esc); border-color:var(--verde-esc); }
+.btn.sec{ background:var(--folha); color:var(--verde); }
+.btn.sec:hover{ background:var(--verde-claro); }
+.btn:disabled{ opacity:.5; cursor:not-allowed; }
+.acoes{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+.folha{ background:var(--folha); border:1px solid var(--grade); border-radius:2px; padding:22px; margin:0 0 18px; }
+table.dados{ width:100%; border-collapse:collapse; font-size:14px; background:var(--folha); }
+table.dados th,table.dados td{ border:1px solid var(--grade); padding:7px 10px; text-align:left; vertical-align:top; }
+table.dados th{ background:var(--cab); font-weight:600; color:var(--tinta-2); position:sticky; top:0; }
+table.dados .num{ text-align:right; }
+.rolagem{ overflow:auto; max-width:100%; max-height:560px; border:1px solid var(--grade); }
+.rolagem table.dados{ border:0; }
+.rolagem table.dados tr > :first-child{ border-left:0; }
+.rolagem table.dados tr > :last-child{ border-right:0; }
+.voltar{ display:inline-block; margin:26px 0 14px; font-size:15px; }
+.intro{ padding-bottom:22px; }
+.aviso{ background:var(--marca-claro); border-left:3px solid var(--marca); padding:10px 14px; font-size:15px; margin:12px 0; }
+.erro{ background:var(--erro-claro); border-left:3px solid var(--erro); padding:10px 14px; font-size:15px; margin:12px 0; }
+footer.base{ padding:28px 0 44px; color:var(--tinta-2); font-size:14px; }
+label{ font-size:15px; }
+select,input[type="number"],input[type="text"]{ font:inherit; font-size:15px; min-height:40px; padding:6px 10px; border:1px solid var(--grade-forte); border-radius:4px; background:var(--folha); color:var(--tinta); }
+@media (prefers-reduced-motion:reduce){ *{ transition:none !important; animation:none !important; } }
+
+.duas{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:14px 0; }
+.arquivo{ display:block; border:1px dashed var(--grade-forte); border-radius:4px; padding:16px; background:var(--papel); cursor:pointer; }
+.arquivo:hover{ border-color:var(--verde); }
+.arquivo strong{ display:block; }
+.arquivo .sub{ display:block; color:var(--tinta-2); font-size:14px; margin-bottom:10px; }
+.arquivo input{ font-size:14px; max-width:100%; }
+.arquivo .nome{ display:block; margin-top:8px; font-size:14px; color:var(--verde); }
+.campos{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr); gap:18px; margin:12px 0 16px; }
+.campos > div > span{ display:block; font-weight:600; font-size:15px; margin-bottom:6px; }
+.marcas{ display:flex; flex-wrap:wrap; gap:6px 14px; }
+.marcas label{ display:flex; gap:6px; align-items:center; }
+.abas{ display:flex; flex-wrap:wrap; gap:0; margin:14px 0 12px; border:1px solid var(--grade-forte); width:fit-content; max-width:100%; }
+.abas button{ font:inherit; font-size:15px; background:var(--folha); border:0; border-left:1px solid var(--grade); padding:10px 16px; cursor:pointer; color:var(--tinta); }
+.abas button:first-child{ border-left:0; }
+.abas button b{ font-weight:700; margin-left:6px; }
+.abas button[aria-pressed="true"]{ background:var(--tinta); color:#fff; }
+.sit{ display:inline-block; font-size:13px; font-weight:600; padding:2px 8px; border-radius:3px; white-space:nowrap; }
+.sit.ok{ background:var(--verde-claro); color:var(--verde-esc); }
+.sit.dif{ background:var(--marca-claro); color:#6B5300; }
+.sit.so{ background:var(--erro-claro); color:var(--erro); }
+td.difcel{ background:var(--marca-claro); box-shadow:inset 3px 0 0 var(--marca); }
+td.difcel span{ display:block; white-space:nowrap; }
+td.difcel span + span{ color:var(--tinta-2); }
+tr.so td{ color:var(--tinta-2); }
+@media (max-width:760px){ .duas,.campos{ grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header class="topo"><div class="wrap"><a class="nome-marca" href="./">Carlos Henrique Amorim</a><nav class="topo" aria-label="Páginas"><a href="./">Portfólio</a><a href="conciliador.html" aria-current="page">Conciliador</a><a href="pdf-planilha.html">PDF para planilha</a><a href="painel.html">Painel</a></nav></div></header>
+
+<main class="wrap">
+<section class="intro"><a class="voltar" href="./">Voltar ao portfólio</a><h1>Conciliador de arquivos</h1>
+  <p class="lead">Compare dois arquivos e veja na hora o que confere, o que diverge e o que falta em cada lado. Tudo acontece aqui no navegador: nenhum arquivo é enviado para servidor.</p></section>
+<section class="folha"><h2>1. Escolha os arquivos</h2>
+  <div class="duas">
+    <label class="arquivo"><strong>Arquivo A</strong><span class="sub">o seu sistema ou controle interno</span><input type="file" id="arqA" accept=".csv,.txt,.xlsx,.xls,.xlsm"><span class="nome" id="nomeA">Nenhum arquivo</span></label>
+    <label class="arquivo"><strong>Arquivo B</strong><span class="sub">a outra parte: cliente, banco ou fornecedor</span><input type="file" id="arqB" accept=".csv,.txt,.xlsx,.xls,.xlsm"><span class="nome" id="nomeB">Nenhum arquivo</span></label>
+  </div>
+  <div class="acoes"><button class="btn sec" id="exemplo">Usar arquivos de exemplo</button><span class="muted pequeno">Aceita Excel e CSV. A primeira linha precisa ter os nomes das colunas.</span></div>
+  <div id="msg"></div></section>
+<section class="folha" id="cfg" hidden><h2>2. Diga o que comparar</h2>
+  <div class="campos">
+    <div><span>Coluna que identifica cada linha</span><select id="chave" aria-label="Coluna que identifica cada linha"></select></div>
+    <div><span>Colunas para comparar</span><div class="marcas" id="cols"></div></div>
+    <div><span>Diferença aceita em números</span><input type="number" id="tol" value="0.01" min="0" step="0.01" aria-label="Diferença aceita em números"></div>
+  </div>
+  <button class="btn" id="conciliar">Conciliar</button><div id="msg2"></div></section>
+<section id="res" hidden><div class="folha"><h2>3. Resultado</h2><p class="muted" id="resumo"></p><div id="dup"></div>
+  <div class="abas" id="abas" role="group" aria-label="Filtrar por situação"></div>
+  <div class="rolagem" id="tabela"></div>
+  <div class="acoes" style="margin-top:14px"><button class="btn" id="baixar">Baixar resultado em Excel</button><span class="muted pequeno">A planilha traz os valores dos dois lados e as colunas com diferença.</span></div></div></section>
+</main>
+<footer class="base"><div class="wrap">Os dados das demonstrações são fictícios. Para orçamentos, <a href="https://www.workana.com/freelancer/86908a4ef3aeeb5f19bd3880674a3ee2" target="_blank" rel="noopener">fale comigo pelo Workana</a>.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+function numero(v) {
+  if (typeof v === 'number') return v;
+  const t = String(v ?? '').trim().replace(/\s/g, '').replace(/^R\$/, '');
+  if (!t) return NaN;
+  if (t.includes(',') && /^-?[\d.]*,\d+$/.test(t)) return Number(t.replace(/\./g, '').replace(',', '.'));
+  if (/^-?\d+(\.\d+)?$/.test(t)) return Number(t);
+  if (/^-?\d{1,3}(\.\d{3}){2,}$/.test(t)) return Number(t.replace(/\./g, ''));
+  return NaN;
+}
+function lerCSV(texto) {
+  const prim = texto.split(/\r?\n/)[0] || '';
+  const sep = [';', '\t', ','].map(d => [d, prim.split(d).length]).sort((a, b) => b[1] - a[1])[0][0];
+  const linhas = []; let cel = '', lin = [], aspas = false;
+  for (let i = 0; i < texto.length; i++) {
+    const c = texto[i];
+    if (aspas) { if (c === '"' && texto[i + 1] === '"') { cel += '"'; i++; } else if (c === '"') aspas = false; else cel += c; }
+    else if (c === '"') aspas = true;
+    else if (c === sep) { lin.push(cel); cel = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && texto[i + 1] === '\n') i++; lin.push(cel); linhas.push(lin); lin = []; cel = ''; }
+    else cel += c;
+  }
+  if (cel !== '' || lin.length) { lin.push(cel); linhas.push(lin); }
+  return linhas.filter(l => l.some(x => String(x).trim() !== ''));
+}
+function paraObjetos(nome, matriz) {
+  const cab = (matriz[0] || []).map(x => String(x).trim());
+  const linhas = matriz.slice(1).map(l => Object.fromEntries(cab.map((c, i) => [c, l[i] ?? ''])));
+  return { nome, cab, linhas };
+}
+const lerComo = (f, modo, cod) => new Promise((ok, falha) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => falha(new Error('Não foi possível ler o arquivo.')); modo === 'texto' ? r.readAsText(f, cod) : r.readAsArrayBuffer(f); });
+async function lerArquivo(f) {
+  if (/\.(xlsx|xlsm|xls)$/i.test(f.name)) {
+    if (!window.XLSX) throw new Error('A leitura de Excel não carregou. Salve o arquivo como CSV e tente de novo.');
+    const wb = XLSX.read(await lerComo(f, 'bytes'), { type: 'array' });
+    return paraObjetos(f.name, XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '' }));
+  }
+  let txt = await lerComo(f, 'texto', 'utf-8');
+  if (txt.includes('\uFFFD')) txt = await lerComo(f, 'texto', 'windows-1252');
+  return paraObjetos(f.name, lerCSV(txt.replace(/^\uFEFF/, '')));
+}
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gerarExemplo() {
+  const r = rng(42), ativos = ['ALFA3', 'BETA4', 'GAMA3', 'DELT11', 'ZETA3', 'OMEG4'], cab = ['ID', 'Data', 'Ativo', 'Lado', 'Quantidade', 'Preço'];
+  const a = [];
+  for (let i = 0; i < 40; i++) a.push({ ID: 'OP-' + (1001 + i), Data: String(1 + Math.floor(i / 5)).padStart(2, '0') + '/12/2026', Ativo: ativos[Math.floor(r() * ativos.length)], Lado: r() < .5 ? 'Compra' : 'Venda', 'Quantidade': (1 + Math.floor(r() * 15)) * 100, 'Preço': Math.round((8 + r() * 52) * 100) / 100 });
+  const b = a.map(x => Object.assign({}, x));
+  const ach = id => b.find(x => x.ID === id);
+  ach('OP-1004').Quantidade += 100; ach('OP-1017').Quantidade -= 200; ach('OP-1033').Quantidade += 50;
+  ach('OP-1009')['Preço'] = Math.round((ach('OP-1009')['Preço'] + .15) * 100) / 100; ach('OP-1025')['Preço'] = Math.round((ach('OP-1025')['Preço'] - .3) * 100) / 100;
+  ach('OP-1012')['Preço'] = Math.round((ach('OP-1012')['Preço'] + .004) * 1000) / 1000; ach('OP-1006').Ativo = ach('OP-1006').Ativo.toLowerCase();
+  const bFinal = b.filter(x => x.ID !== 'OP-1021' && x.ID !== 'OP-1038');
+  bFinal.push({ ID: 'OP-1041', Data: '09/12/2026', Ativo: 'BETA4', Lado: 'Compra', Quantidade: 300, 'Preço': 21.4 });
+  const brl = v => String(v).replace('.', ',');
+  return { a: { nome: 'sistema-exemplo.csv', cab, linhas: a }, b: { nome: 'cliente-exemplo.csv', cab, linhas: bFinal.map(x => Object.assign({}, x, { 'Preço': brl(x['Preço']) })) } };
+}
+function conciliar(A, B, chave, cols, tol) {
+  const kB = B.cab.find(c => norm(c) === norm(chave)), mapaB = new Map(), usados = new Set(), dup = [];
+  B.linhas.forEach(l => { const k = norm(l[kB]); if (!k) return; if (mapaB.has(k)) dup.push(l[kB]); mapaB.set(k, l); });
+  const colB = c => B.cab.find(x => norm(x) === norm(c));
+  const res = [];
+  A.linhas.forEach(a => {
+    const k = norm(a[chave]); if (!k) return;
+    const b = mapaB.get(k);
+    if (!b) { res.push({ sit: 'soA', chave: a[chave], a, b: null, difs: [] }); return; }
+    usados.add(k);
+    const difs = cols.filter(c => {
+      const va = a[c], vb = b[colB(c)], na = numero(va), nb = numero(vb);
+      if (Number.isFinite(na) && Number.isFinite(nb)) return Math.abs(na - nb) > tol + 1e-9;
+      return norm(va) !== norm(vb);
+    });
+    res.push({ sit: difs.length ? 'dif' : 'ok', chave: a[chave], a, b, difs });
+  });
+  B.linhas.forEach(l => { const k = norm(l[kB]); if (k && !usados.has(k) && !A.linhas.some(a => norm(a[chave]) === k)) res.push({ sit: 'soB', chave: l[kB], a: null, b: l, difs: [] }); });
+  const cont = { ok: 0, dif: 0, soA: 0, soB: 0 }; res.forEach(r => cont[r.sit]++);
+  return { res, cont, cols, chave, colB, dup };
+}
+const S = { A: null, B: null, R: null, filtro: 'dif' };
+const ROT = { ok: 'Confere', dif: 'Diverge', soA: 'Só no A', soB: 'Só no B' };
+function comuns() { return S.A.cab.filter(c => S.B.cab.some(x => norm(x) === norm(c))); }
+function prepararConfig() {
+  $('#nomeA').textContent = S.A ? `${S.A.nome} · ${S.A.linhas.length} linhas` : 'Nenhum arquivo';
+  $('#nomeB').textContent = S.B ? `${S.B.nome} · ${S.B.linhas.length} linhas` : 'Nenhum arquivo';
+  if (!S.A || !S.B) { $('#cfg').hidden = true; $('#res').hidden = true; S.R = null; return; }
+  const cs = comuns();
+  if (!cs.length) { $('#msg').innerHTML = '<p class="erro">Os dois arquivos não têm nenhuma coluna com o mesmo nome. Confira se a primeira linha de cada um traz os nomes das colunas.</p>'; $('#cfg').hidden = true; return; }
+  $('#msg').innerHTML = '';
+  const padrao = cs.find(c => /^(id|codigo|cod|operacao|pedido|numero|nota)/.test(norm(c))) || cs[0];
+  $('#chave').innerHTML = cs.map(c => `<option${c === padrao ? ' selected' : ''}>${esc(c)}</option>`).join('');
+  montarMarcas(); $('#cfg').hidden = false; $('#res').hidden = true;
+}
+function montarMarcas() {
+  const ch = $('#chave').value;
+  $('#cols').innerHTML = comuns().filter(c => c !== ch).map(c => `<label><input type="checkbox" value="${esc(c)}" checked> ${esc(c)}</label>`).join('');
+}
+function rodar() {
+  if (!S.A || !S.B) return;
+  const cols = [...document.querySelectorAll('#cols input:checked')].map(i => i.value);
+  if (!cols.length) { $('#msg2').innerHTML = '<p class="erro">Marque pelo menos uma coluna para comparar.</p>'; return; }
+  $('#msg2').innerHTML = '';
+  const tol = Math.max(0, numero($('#tol').value) || 0);
+  S.R = conciliar(S.A, S.B, $('#chave').value, cols, tol);
+  S.filtro = S.R.cont.dif ? 'dif' : 'todas';
+  desenhar(); $('#res').hidden = false; $('#res').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function desenhar() {
+  const R = S.R, c = R.cont, total = R.res.length;
+  const abas = [['todas', 'Todas', total], ['dif', 'Divergem', c.dif], ['soA', 'Só no A', c.soA], ['soB', 'Só no B', c.soB], ['ok', 'Conferem', c.ok]];
+  $('#abas').innerHTML = abas.map(([k, t, n]) => `<button data-f="${k}" aria-pressed="${S.filtro === k}">${t}<b>${n}</b></button>`).join('');
+  $('#resumo').textContent = c.dif || c.soA || c.soB ? `${c.dif} ${c.dif === 1 ? 'linha diverge' : 'linhas divergem'}, ${c.soA} só no arquivo A e ${c.soB} só no arquivo B. ${c.ok} conferem.` : `Tudo confere: as ${c.ok} linhas são iguais nos dois arquivos.`;
+  $('#dup').innerHTML = R.dup.length ? `<p class="aviso">O arquivo B tem identificadores repetidos (${esc(R.dup.slice(0, 5).join(', '))}${R.dup.length > 5 ? '…' : ''}). Foi considerada a última ocorrência de cada um.</p>` : '';
+  const linhas = R.res.filter(r => S.filtro === 'todas' || r.sit === S.filtro);
+  const cab = `<tr><th scope="col">Situação</th><th scope="col">${esc(R.chave)}</th>${R.cols.map(x => `<th scope="col">${esc(x)}</th>`).join('')}</tr>`;
+  const corpo = linhas.map(r => `<tr class="${r.sit.startsWith('so') ? 'so' : ''}"><td><span class="sit ${r.sit === 'ok' ? 'ok' : r.sit === 'dif' ? 'dif' : 'so'}">${ROT[r.sit]}</span></td><td>${esc(r.chave)}</td>${R.cols.map(col => {
+    if (r.difs.includes(col)) return `<td class="difcel"><span>A: ${esc(r.a[col])}</span><span>B: ${esc(r.b[R.colB(col)])}</span></td>`;
+    const v = r.a ? r.a[col] : r.b[R.colB(col)];
+    return `<td${Number.isFinite(numero(v)) ? ' class="num"' : ''}>${esc(v)}</td>`;
+  }).join('')}</tr>`).join('');
+  $('#tabela').innerHTML = `<table class="dados"><thead>${cab}</thead><tbody>${corpo || `<tr><td colspan="${R.cols.length + 2}">Nenhuma linha nesta situação.</td></tr>`}</tbody></table>`;
+}
+function baixar() {
+  const R = S.R; if (!R) return;
+  const linhas = R.res.map(r => { const o = { 'Situação': ROT[r.sit], [R.chave]: r.chave }; R.cols.forEach(c => { o[c + ' (A)'] = r.a ? r.a[c] : ''; o[c + ' (B)'] = r.b ? r.b[R.colB(c)] : ''; }); o['Colunas com diferença'] = r.difs.join(', '); return o; });
+  if (window.XLSX) { const ws = XLSX.utils.json_to_sheet(linhas), wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Conciliação'); XLSX.writeFile(wb, 'conciliacao.xlsx'); return; }
+  const cab = Object.keys(linhas[0] || {}), q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const csv = '\ufeff' + [cab.map(q).join(';')].concat(linhas.map(l => cab.map(c => q(l[c])).join(';'))).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'conciliacao.csv'; a.click();
+}
+async function aoEscolher(lado, input) {
+  const f = input.files && input.files[0]; if (!f) return;
+  try { S[lado] = await lerArquivo(f); if (!S[lado].linhas.length) throw new Error('O arquivo não tem linhas de dados abaixo do cabeçalho.'); }
+  catch (e) { S[lado] = null; $('#msg').innerHTML = `<p class="erro">${esc(e.message)}</p>`; }
+  prepararConfig();
+}
+$('#arqA').addEventListener('change', e => aoEscolher('A', e.target));
+$('#arqB').addEventListener('change', e => aoEscolher('B', e.target));
+$('#exemplo').addEventListener('click', () => { const ex = gerarExemplo(); S.A = ex.a; S.B = ex.b; prepararConfig(); rodar(); });
+$('#chave').addEventListener('change', montarMarcas);
+$('#conciliar').addEventListener('click', rodar);
+$('#abas').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; S.filtro = b.dataset.f; desenhar(); });
+$('#baixar').addEventListener('click', baixar);
+</script>
+</body>
+</html>
