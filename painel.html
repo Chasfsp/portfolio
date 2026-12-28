@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de resultados | Carlos Henrique Amorim</title>
+<meta name="description" content="Painel de vendas com filtros, indicadores, gráficos e ranking. Demonstração com dados fictícios.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,600&display=swap" rel="stylesheet">
+<style>
+:root{ --papel:#F7F8F4; --folha:#FFFFFF; --tinta:#17231F; --tinta-2:#4A5A54; --grade:#D9E2DC; --grade-forte:#B9C7C0; --cab:#EEF2EF;
+  --verde:#087F5B; --verde-esc:#066247; --verde-claro:#E2F1EB; --marca:#F4D35E; --marca-claro:#FCF3C9; --erro:#B42318; --erro-claro:#FBE5E1;
+  --f:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --fm:"IBM Plex Mono",ui-monospace,Consolas,monospace; color-scheme:light; }
+*,*::before,*::after{ box-sizing:border-box; }
+html{ background:var(--papel); }
+body{ margin:0; font-family:var(--f); font-size:16px; line-height:1.55; color:var(--tinta); background:var(--papel); font-variant-numeric:tabular-nums; -webkit-text-size-adjust:100%; }
+a{ color:var(--verde); text-underline-offset:3px; }
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{ outline:2px solid var(--verde); outline-offset:2px; }
+.wrap{ max-width:1080px; margin:0 auto; padding:0 20px; }
+header.topo{ background:var(--folha); border-bottom:1px solid var(--grade); }
+header.topo .wrap{ display:flex; align-items:center; justify-content:space-between; gap:8px 20px; min-height:60px; flex-wrap:wrap; padding-top:8px; padding-bottom:8px; }
+.nome-marca{ font-weight:700; color:var(--tinta); text-decoration:none; }
+nav.topo{ display:flex; gap:18px; flex-wrap:wrap; }
+nav.topo a{ font-size:15px; color:var(--tinta-2); text-decoration:none; }
+nav.topo a:hover,nav.topo a[aria-current="page"]{ color:var(--verde); text-decoration:underline; }
+h1,h2,h3{ line-height:1.2; margin:0; }
+h1{ font-size:clamp(28px,4vw,38px); font-weight:600; letter-spacing:-.01em; }
+h2{ font-size:22px; font-weight:600; }
+h3{ font-size:17px; font-weight:600; }
+p{ margin:0 0 12px; }
+.lead{ font-size:18px; color:var(--tinta-2); max-width:64ch; }
+.muted{ color:var(--tinta-2); }
+.pequeno{ font-size:14px; }
+.btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 18px; border-radius:4px; border:1px solid var(--verde); background:var(--verde); color:#fff; font:600 15px var(--f); text-decoration:none; cursor:pointer; }
+.btn:hover{ background:var(--verde-esc); border-color:var(--verde-esc); }
+.btn.sec{ background:var(--folha); color:var(--verde); }
+.btn.sec:hover{ background:var(--verde-claro); }
+.btn:disabled{ opacity:.5; cursor:not-allowed; }
+.acoes{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+.folha{ background:var(--folha); border:1px solid var(--grade); border-radius:2px; padding:22px; margin:0 0 18px; }
+table.dados{ width:100%; border-collapse:collapse; font-size:14px; background:var(--folha); }
+table.dados th,table.dados td{ border:1px solid var(--grade); padding:7px 10px; text-align:left; vertical-align:top; }
+table.dados th{ background:var(--cab); font-weight:600; color:var(--tinta-2); position:sticky; top:0; }
+table.dados .num{ text-align:right; }
+.rolagem{ overflow:auto; max-width:100%; max-height:560px; border:1px solid var(--grade); }
+.rolagem table.dados{ border:0; }
+.rolagem table.dados tr > :first-child{ border-left:0; }
+.rolagem table.dados tr > :last-child{ border-right:0; }
+.voltar{ display:inline-block; margin:26px 0 14px; font-size:15px; }
+.intro{ padding-bottom:22px; }
+.aviso{ background:var(--marca-claro); border-left:3px solid var(--marca); padding:10px 14px; font-size:15px; margin:12px 0; }
+.erro{ background:var(--erro-claro); border-left:3px solid var(--erro); padding:10px 14px; font-size:15px; margin:12px 0; }
+footer.base{ padding:28px 0 44px; color:var(--tinta-2); font-size:14px; }
+label{ font-size:15px; }
+select,input[type="number"],input[type="text"]{ font:inherit; font-size:15px; min-height:40px; padding:6px 10px; border:1px solid var(--grade-forte); border-radius:4px; background:var(--folha); color:var(--tinta); }
+@media (prefers-reduced-motion:reduce){ *{ transition:none !important; animation:none !important; } }
+
+.filtros{ display:flex; flex-wrap:wrap; gap:12px 18px; align-items:flex-end; background:var(--folha); border:1px solid var(--grade); padding:14px 16px; margin-bottom:16px; }
+.filtros label{ display:flex; flex-direction:column; gap:4px; font-size:14px; color:var(--tinta-2); }
+.filtros .lnk{ background:none; border:0; color:var(--verde); font:inherit; font-size:15px; text-decoration:underline; cursor:pointer; min-height:40px; }
+.kpis{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border:1px solid var(--grade); background:var(--folha); margin-bottom:16px; }
+.kpis div{ padding:14px 16px; border-left:1px solid var(--grade); }
+.kpis div:first-child{ border-left:0; }
+.kpis span{ display:block; font-size:14px; color:var(--tinta-2); }
+.kpis b{ display:block; font-size:clamp(20px,2.6vw,28px); font-weight:600; margin-top:2px; }
+.grade2{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.grafico h2{ font-size:18px; margin-bottom:10px; }
+.linha-svg{ width:100%; height:auto; display:block; overflow:visible; }
+.linha-svg text{ font:12px var(--f); fill:var(--tinta-2); }
+.linha-svg .eixo{ stroke:var(--grade); stroke-width:1; }
+.linha-svg .serie{ fill:none; stroke:var(--verde); stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
+.linha-svg .ponto{ fill:var(--verde); stroke:var(--folha); stroke-width:2; }
+.linha-svg .alvo{ fill:transparent; cursor:crosshair; }
+.linha-svg .mira{ stroke:var(--tinta-2); stroke-width:1; stroke-dasharray:3 3; }
+.caixa-graf{ position:relative; }
+.dica{ position:absolute; pointer-events:none; background:var(--tinta); color:#fff; font-size:13px; padding:6px 9px; border-radius:3px; white-space:nowrap; transform:translate(-50%,-110%); }
+.barras{ display:grid; gap:8px; }
+.barra{ display:grid; grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto; gap:10px; align-items:center; font-size:14px; }
+.barra .rot{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.barra .trilho{ height:16px; }
+.barra .valor-barra{ height:16px; background:var(--verde); border-radius:0 4px 4px 0; min-width:2px; }
+.barra:hover .valor-barra,.barra:focus .valor-barra{ background:var(--verde-esc); }
+.barra .v{ color:var(--tinta); white-space:nowrap; }
+@media (max-width:820px){ .kpis{ grid-template-columns:repeat(2,minmax(0,1fr)); } .kpis div:nth-child(3){ border-left:0; } .kpis div:nth-child(n+3){ border-top:1px solid var(--grade); } .grade2{ grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header class="topo"><div class="wrap"><a class="nome-marca" href="./">Carlos Henrique Amorim</a><nav class="topo" aria-label="Páginas"><a href="./">Portfólio</a><a href="conciliador.html">Conciliador</a><a href="pdf-planilha.html">PDF para planilha</a><a href="painel.html" aria-current="page">Painel</a></nav></div></header>
+
+<main class="wrap">
+<section class="intro"><a class="voltar" href="./">Voltar ao portfólio</a><h1>Painel de resultados</h1>
+  <p class="lead">Vendas de uma distribuidora de café fictícia em 2026. Mude o período, a região ou o produto e todos os números se atualizam. O mesmo painel pode ler a sua planilha.</p></section>
+<div class="filtros" role="group" aria-label="Filtros">
+  <label>De<select id="ini"></select></label><label>Até<select id="fim"></select></label>
+  <label>Região<select id="regiao"></select></label><label>Produto<select id="produto"></select></label>
+  <button class="lnk" id="limpar">Limpar filtros</button></div>
+<div class="kpis" id="kpis" aria-live="polite"></div>
+<div class="folha grafico"><h2>Faturamento por mês</h2><div id="g-mes"></div></div>
+<div class="grade2">
+  <div class="folha grafico"><h2>Faturamento por produto</h2><div id="g-prod"></div></div>
+  <div class="folha grafico"><h2>Ranking de vendedores</h2><div id="g-vend"></div></div></div>
+<div class="folha"><h2 style="font-size:18px;margin-bottom:10px">Resumo por vendedor</h2><div class="rolagem" id="tab"></div>
+  <div class="acoes" style="margin-top:14px"><button class="btn sec" id="csv">Baixar os pedidos filtrados (CSV)</button></div></div>
+</main>
+<footer class="base"><div class="wrap">Os dados das demonstrações são fictícios. Para orçamentos, <a href="https://www.workana.com/freelancer/86908a4ef3aeeb5f19bd3880674a3ee2" target="_blank" rel="noopener">fale comigo pelo Workana</a>.</div></footer>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+const inteiro = new Intl.NumberFormat('pt-BR');
+const pct = v => (v * 100).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+const curto = v => v >= 1e6 ? 'R$ ' + (v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mi' : v >= 1e3 ? 'R$ ' + Math.round(v / 1e3) + ' mil' : 'R$ ' + Math.round(v);
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const PRODUTOS = [{ n: 'Café especial 1 kg', p: 68, m: .38, q: [4, 30], w: .24 }, { n: 'Café tradicional 500 g', p: 19.9, m: .22, q: [10, 60], w: .3 }, { n: 'Cápsulas (caixa)', p: 34.5, m: .31, q: [6, 40], w: .2 },
+  { n: 'Filtro de papel', p: 7.9, m: .45, q: [10, 80], w: .11 }, { n: 'Moedor manual', p: 189, m: .29, q: [1, 4], w: .05 }, { n: 'Cafeteira italiana', p: 129, m: .27, q: [1, 6], w: .1 }];
+const VENDEDORES = [{ n: 'Ana Souza', r: 'Sudeste', f: 1.25 }, { n: 'Bruno Lima', r: 'Sul', f: 1.0 }, { n: 'Carla Dias', r: 'Nordeste', f: .9 }, { n: 'Diego Rocha', r: 'Sudeste', f: 1.1 }, { n: 'Elisa Prado', r: 'Centro-Oeste', f: .8 }, { n: 'Fábio Nunes', r: 'Sul', f: .95 }];
+const SAZ = [.85, .8, .95, .9, 1, 1.05, 1.1, 1, .95, 1.05, 1.2, 1.35];
+function gerarDados() {
+  const r = rng(2026), dados = [];
+  for (let m = 0; m < 12; m++) VENDEDORES.forEach(v => {
+    const n = Math.round((16 + r() * 10) * SAZ[m] * v.f);
+    for (let i = 0; i < n; i++) {
+      let x = r(), p = PRODUTOS[0]; for (const pr of PRODUTOS) { if (x < pr.w) { p = pr; break; } x -= pr.w; }
+      const q = p.q[0] + Math.floor(r() * (p.q[1] - p.q[0] + 1)), preco = p.p * (.95 + r() * .1), valor = Math.round(q * preco * 100) / 100;
+      dados.push({ data: `2026-${String(m + 1).padStart(2, '0')}-${String(1 + Math.floor(r() * 28)).padStart(2, '0')}`, mes: m, produto: p.n, vendedor: v.n, regiao: v.r, qtd: q, valor, custo: Math.round(valor * (1 - p.m - (r() - .5) * .04) * 100) / 100 });
+    }
+  });
+  return dados;
+}
+const DADOS = gerarDados();
+const F = { ini: 0, fim: 11, regiao: '', produto: '' };
+const filtrados = () => DADOS.filter(d => d.mes >= F.ini && d.mes <= F.fim && (!F.regiao || d.regiao === F.regiao) && (!F.produto || d.produto === F.produto));
+function somar(lista, chave) { const m = new Map(); lista.forEach(d => { const o = m.get(d[chave]) || { k: d[chave], valor: 0, custo: 0, n: 0 }; o.valor += d.valor; o.custo += d.custo; o.n++; m.set(d[chave], o); }); return [...m.values()]; }
+function passoBonito(max, n) { const bruto = max / n, pot = 10 ** Math.floor(Math.log10(bruto)), r = bruto / pot; return (r <= 1 ? 1 : r <= 2 ? 2 : r <= 2.5 ? 2.5 : r <= 5 ? 5 : 10) * pot; }
+function graficoLinha(pontos) {
+  const W = 640, H = 250, ml = 66, mr = 14, mt = 14, mb = 30, iw = W - ml - mr, ih = H - mt - mb;
+  const max = Math.max(1, ...pontos.map(p => p.v)), passo = passoBonito(max, 4), topo = Math.ceil(max / passo) * passo;
+  const x = i => ml + (pontos.length === 1 ? iw / 2 : i * iw / (pontos.length - 1)), y = v => mt + ih - v / topo * ih;
+  let s = `<svg class="linha-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Faturamento por mês">`;
+  for (let v = 0; v <= topo + 1e-6; v += passo) s += `<line class="eixo" x1="${ml}" x2="${W - mr}" y1="${y(v)}" y2="${y(v)}"/><text x="${ml - 8}" y="${y(v) + 4}" text-anchor="end">${curto(v)}</text>`;
+  pontos.forEach((p, i) => { s += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${p.r}</text>`; });
+  s += `<path class="serie" d="${pontos.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.v).toFixed(1)).join(' ')}"/>`;
+  s += `<line class="mira" id="mira" x1="0" x2="0" y1="${mt}" y2="${mt + ih}" visibility="hidden"/>`;
+  pontos.forEach((p, i) => { s += `<circle class="ponto" cx="${x(i)}" cy="${y(p.v)}" r="4"/>`; });
+  const larg = pontos.length > 1 ? iw / (pontos.length - 1) : iw;
+  pontos.forEach((p, i) => { s += `<rect class="alvo" x="${x(i) - larg / 2}" y="${mt}" width="${larg}" height="${ih}" data-i="${i}" tabindex="0" aria-label="${p.r}: ${moeda.format(p.v)}"/>`; });
+  return { svg: s + '</svg>', x, y, W, H };
+}
+function barras(lista, total) {
+  const max = Math.max(1, ...lista.map(o => o.valor));
+  return lista.map(o => `<div class="barra" tabindex="0" title="${esc(o.k)}: ${moeda.format(o.valor)} (${pct(o.valor / total)} do total)"><span class="rot">${esc(o.k)}</span><div class="trilho"><div class="valor-barra" style="width:${(o.valor / max * 100).toFixed(1)}%"></div></div><span class="v">${curto(o.valor)}</span></div>`).join('');
+}
+function desenhar() {
+  const L = filtrados(), fat = L.reduce((a, d) => a + d.valor, 0), custo = L.reduce((a, d) => a + d.custo, 0);
+  $('#kpis').innerHTML = `<div><span>Faturamento</span><b>${moeda.format(fat)}</b></div><div><span>Pedidos</span><b>${inteiro.format(L.length)}</b></div><div><span>Ticket médio</span><b>${L.length ? moeda.format(fat / L.length) : '—'}</b></div><div><span>Margem</span><b>${fat ? pct((fat - custo) / fat) : '—'}</b></div>`;
+  if (!L.length) { $('#g-mes').innerHTML = '<p class="muted">Nenhum pedido com estes filtros. Amplie o período ou limpe os filtros.</p>'; $('#g-prod').innerHTML = $('#g-vend').innerHTML = ''; $('#tab').innerHTML = ''; return; }
+  const porMes = []; for (let m = F.ini; m <= F.fim; m++) porMes.push({ r: MESES[m], v: L.filter(d => d.mes === m).reduce((a, d) => a + d.valor, 0) });
+  const g = graficoLinha(porMes);
+  $('#g-mes').innerHTML = `<div class="caixa-graf">${g.svg}<div class="dica" id="dica" hidden></div></div>`;
+  const svg = $('#g-mes svg'), mira = $('#mira'), dica = $('#dica');
+  const mostrar = i => { const p = porMes[i], r = svg.getBoundingClientRect(), k = r.width / g.W; mira.setAttribute('x1', g.x(i)); mira.setAttribute('x2', g.x(i)); mira.setAttribute('visibility', 'visible'); dica.hidden = false; dica.textContent = `${p.r}: ${moeda.format(p.v)}`; dica.style.left = g.x(i) * k + 'px'; dica.style.top = g.y(p.v) * k + 'px'; };
+  const esconder = () => { mira.setAttribute('visibility', 'hidden'); dica.hidden = true; };
+  svg.querySelectorAll('.alvo').forEach(a => { a.addEventListener('mouseenter', () => mostrar(+a.dataset.i)); a.addEventListener('focus', () => mostrar(+a.dataset.i)); a.addEventListener('mouseleave', esconder); a.addEventListener('blur', esconder); });
+  const prods = somar(L, 'produto').sort((a, b) => b.valor - a.valor), vends = somar(L, 'vendedor').sort((a, b) => b.valor - a.valor);
+  $('#g-prod').innerHTML = `<div class="barras">${barras(prods, fat)}</div>`;
+  $('#g-vend').innerHTML = `<div class="barras">${barras(vends, fat)}</div>`;
+  const reg = n => VENDEDORES.find(v => v.n === n).r;
+  $('#tab').innerHTML = `<table class="dados"><thead><tr><th scope="col">Vendedor</th><th scope="col">Região</th><th scope="col" class="num">Pedidos</th><th scope="col" class="num">Faturamento</th><th scope="col" class="num">Margem</th></tr></thead><tbody>${vends.map(o => `<tr><td>${esc(o.k)}</td><td>${esc(reg(o.k))}</td><td class="num">${inteiro.format(o.n)}</td><td class="num">${moeda.format(o.valor)}</td><td class="num">${pct((o.valor - o.custo) / o.valor)}</td></tr>`).join('')}</tbody></table>`;
+}
+function montarFiltros() {
+  $('#ini').innerHTML = $('#fim').innerHTML = MESES.map((m, i) => `<option value="${i}">${m}/2026</option>`).join('');
+  $('#ini').value = F.ini; $('#fim').value = F.fim;
+  $('#regiao').innerHTML = '<option value="">Todas</option>' + [...new Set(VENDEDORES.map(v => v.r))].map(r => `<option>${esc(r)}</option>`).join('');
+  $('#produto').innerHTML = '<option value="">Todos</option>' + PRODUTOS.map(p => `<option>${esc(p.n)}</option>`).join('');
+}
+function lerFiltros(origem) {
+  F.ini = +$('#ini').value; F.fim = +$('#fim').value;
+  if (F.ini > F.fim) { if (origem === 'ini') { F.fim = F.ini; $('#fim').value = F.fim; } else { F.ini = F.fim; $('#ini').value = F.ini; } }
+  F.regiao = $('#regiao').value; F.produto = $('#produto').value; desenhar();
+}
+montarFiltros(); desenhar();
+['ini', 'fim', 'regiao', 'produto'].forEach(id => $('#' + id).addEventListener('change', () => lerFiltros(id)));
+$('#limpar').addEventListener('click', () => { Object.assign(F, { ini: 0, fim: 11, regiao: '', produto: '' }); montarFiltros(); desenhar(); });
+$('#csv').addEventListener('click', () => {
+  const L = filtrados(), cab = ['Data', 'Produto', 'Vendedor', 'Região', 'Quantidade', 'Valor', 'Custo'];
+  const csv = '\ufeff' + [cab.join(';')].concat(L.map(d => [d.data, d.produto, d.vendedor, d.regiao, d.qtd, String(d.valor).replace('.', ','), String(d.custo).replace('.', ',')].join(';'))).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'pedidos-filtrados.csv'; a.click();
+});
+</script>
+</body>
+</html>
